@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Auxilium Animalium</title>
+	<style>
+		:root { --brand:#338384; --text:#ffffff; --text-dim:#e6f0ef; --panel:rgba(255,255,255,.06); --border:rgba(255,255,255,.12); }
+		html, body { height:100%; }
+		body { margin:0; background:var(--brand); color:var(--text-dim); font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif; }
+		header {
+			position:sticky; top:0; z-index:20;
+			display:flex; align-items:center; justify-content:space-between;
+			padding:12px 20px; background:#215354; border-bottom:1px solid var(--border);
+			transition:transform .2s ease, background-color .2s ease;
+		}
+		header.header-hidden { transform:translateY(-100%); }
+		.logo { color:var(--text); font-weight:700; letter-spacing:.5px; text-decoration:none; display:flex; align-items:center; gap:10px; }
+		.logo-img { width:30px; height:30px; object-fit:cover; border-radius:4px; display:block; }
+		.nav { display:flex; gap:14px; margin-left:auto; align-items:center; }
+		.nav a { color:var(--text); text-decoration:none; padding:0; background:transparent; border:0; border-radius:0; font-weight:600; }
+		.nav a:hover { text-decoration:underline; }
+		.nav .cta { margin-left:auto; padding:8px 14px; border-radius:8px; background:rgba(255,255,255,.12); text-decoration:none; }
+		.nav .cta:hover { background:rgba(255,255,255,.18); text-decoration:none; }
+
+		/* Mobile menu */
+		.menu-btn { display:none; appearance:none; border:0; background:rgba(255,255,255,.12); color:#fff; width:40px; height:40px; border-radius:8px; align-items:center; justify-content:center; cursor:pointer; margin-left:12px; }
+		.menu-icon { width:20px; height:2px; background:#fff; position:relative; display:block; }
+		.menu-icon::before, .menu-icon::after { content:""; position:absolute; left:0; right:0; height:2px; background:#fff; }
+		.menu-icon::before { top:-6px; }
+		.menu-icon::after { top:6px; }
+		@media (max-width: 768px) {
+			.nav { position:absolute; left:0; right:0; top:56px; display:none; flex-direction:column; gap:0; background:#215354; border-bottom:1px solid var(--border); padding:8px 12px; }
+			.nav.open { display:flex; }
+			.nav a { padding:10px 6px; width:100%; border-radius:6px; }
+			.nav .cta { margin-left:0; }
+			.menu-btn { display:inline-flex; }
+		}
+
+		/* HERO SLIDER */
+		.hero { position:relative; width:100%; height:100vh; overflow:hidden; background:#2F6C6E; }
+		.hero-track { display:flex; width:100%; height:100%; transform:translateX(0); transition:transform .6s ease; }
+		.hero-slide { min-width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#fff; position:relative; }
+		.hero-slide .hero-caption { position:absolute; left:50%; bottom:8%; transform:translateX(-50%); background:rgba(0,0,0,.25); padding:12px 16px; border-radius:10px; backdrop-filter: blur(2px); }
+		.hero-slide.s1 { background:linear-gradient(120deg, #2F6C6E, #215354); }
+		.hero-slide.s2 { background:linear-gradient(120deg, #215354, #0B4042); }
+		.hero-slide.s3 { background:linear-gradient(120deg, #358f91, #2F6C6E); }
+
+		.hero-controls { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 10px; pointer-events:none; }
+		.hero-btn { pointer-events:auto; appearance:none; border:0; background:rgba(0,0,0,.3); color:#fff; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; cursor:pointer; }
+		.hero-btn:hover { background:rgba(0,0,0,.45); }
+		.hero-dots { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); display:flex; gap:8px; }
+		.hero-dot { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.8); cursor:pointer; }
+		.hero-dot.active { background:#fff; }
+
+		main { max-width:1100px; margin:24px auto; padding:0 20px; }
+		section.card { background:var(--panel); color:var(--text-dim); border:1px solid var(--border); border-radius:12px; padding:20px; }
+
+		/* Generic grids */
+		.grid-2 { display:grid; grid-template-columns:1fr; gap:16px; }
+		@media (min-width: 900px) { .grid-2 { grid-template-columns:1fr 1fr; } }
+		.grid-3 { display:grid; grid-template-columns:1fr; gap:16px; }
+		@media (min-width: 900px) { .grid-3 { grid-template-columns:repeat(3, 1fr); } }
+		.image-ph { background:rgba(255,255,255,.1); border:1px dashed rgba(255,255,255,.4); border-radius:10px; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; color:#d7eceb; }
+		.card-panel { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; }
+		.card-panel h3 { margin:0 0 8px; color:#fff; }
+		.card-panel p { margin:0; }
+
+		/* Form */
+		.form { display:grid; gap:12px; }
+		.input { display:flex; flex-direction:column; gap:6px; }
+		.input label { font-size:14px; color:#e9f2f1; }
+		.input input, .input textarea, .input select { background:rgba(255,255,255,.08); color:#fff; border:1px solid var(--border); border-radius:8px; padding:10px 12px; outline:none; }
+		.input textarea { min-height:120px; resize:vertical; }
+		.button { align-self:start; appearance:none; border:0; padding:10px 16px; border-radius:10px; background:#2F6C6E; color:#fff; font-weight:700; cursor:pointer; }
+		.button:hover { filter:brightness(1.05); }
+
+		/* Footer */
+		footer { margin-top:32px; background:#0B4042; color:#cfe8e7; border-top:1px solid rgba(255,255,255,.14); }
+		.footer-inner { max-width:1100px; margin:0 auto; padding:24px 20px; display:grid; gap:16px; grid-template-columns:1fr; }
+		@media (min-width: 900px) { .footer-inner { grid-template-columns:2fr 1fr 1.2fr; } }
+		.footer-brand { color:#ffffff; font-weight:800; text-decoration:none; font-size:20px; }
+		.footer-col h4 { margin:0 0 10px; color:#ffffff; font-size:16px; }
+		.footer-col p, .footer-col a, .footer-col li { margin:0; color:#cfe8e7; }
+		.footer-col ul { list-style:none; padding:0; margin:0; display:grid; gap:6px; }
+		.footer-col a { text-decoration:none; }
+		.footer-col a:hover { text-decoration:underline; }
+		.footer-bottom { border-top:1px solid rgba(255,255,255,.14); margin-top:8px; }
+		.footer-bottom-inner { max-width:1100px; margin:0 auto; padding:12px 20px; font-size:13px; display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center; }
+		.footer-links { display:flex; gap:12px; }
+		.footer-links a { color:#cfe8e7; text-decoration:none; }
+		.footer-links a:hover { text-decoration:underline; }
+	</style>
+</head>
+<body>
+	<header>
+		<a class="logo" href="#"><img class="logo-img" src="/photos/1.png" alt="Logo" />Auxilium Animalium</a>
+		<div class="hstack" style="display:flex; align-items:center; gap:8px;">
+			<button id="menuToggle" class="menu-btn" aria-label="Menu"><span class="menu-icon"></span></button>
+			<nav class="nav" aria-label="Main" id="mainNav">
+				<a href="#home">Home</a>
+				<a href="#about">About</a>
+				<a href="#programs">Programs</a>
+				<a href="#gallery">Gallery</a>
+				<a href="#volunteer">Volunteer</a>
+				<a class="cta" href="#donate">Donate</a>
+			</nav>
+		</div>
+	</header>
+
+	<!-- Full-viewport HERO slider -->
+	<section id="feature" class="hero">
+		<div class="hero-track" id="heroTrack" style="transform:translateX(0%)">
+			<div class="hero-slide s1">
+				<div class="hero-caption">Фото 1 — ваш слоган здесь</div>
+			</div>
+			<div class="hero-slide s2">
+				<div class="hero-caption">Фото 2 — ключевое сообщение</div>
+			</div>
+			<div class="hero-slide s3">
+				<div class="hero-caption">Фото 3 — призыв к действию</div>
+			</div>
+		</div>
+		<div class="hero-controls">
+			<button class="hero-btn" id="heroPrev" aria-label="Предыдущий">❮</button>
+			<button class="hero-btn" id="heroNext" aria-label="Следующий">❯</button>
+		</div>
+		<div class="hero-dots" id="heroDots"></div>
+	</section>
+
+	<main>
+		<section id="home" class="card">
+			<h1>Добро пожаловать</h1>
+			<p>Страница наполнена местами для фото, текстом и информационными полями.</p>
+		</section>
+
+		<section id="about" class="card" style="margin-top:24px;">
+			<div class="grid-2">
+				<div class="image-ph" aria-label="about photo">Фото организации</div>
+				<div>
+					<h2 style="color:#fff; margin-top:0;">О нас</h2>
+					<p id="aboutText">Поместите здесь историю, миссию и ценности. Добавьте 2-3 абзаца о вашей деятельности и влиянии.</p>
+				</div>
+			</div>
+		</section>
+
+		<section id="programs" class="card" style="margin-top:24px;">
+			<h2 style="color:#fff; margin-top:0;">Программы</h2>
+			<div id="programsGrid" class="grid-3">
+				<div class="card-panel">
+					<div class="image-ph">Фото</div>
+					<h3>Программа</h3>
+					<p>Описание</p>
+				</div>
+			</div>
+		</section>
+
+		<section id="gallery" class="card" style="margin-top:24px;">
+			<h2 style="color:#fff; margin-top:0;">Галерея</h2>
+			<div id="galleryGrid" class="grid-3">
+				<div class="image-ph">Фото</div>
+			</div>
+		</section>
+
+		<section id="volunteer" class="card" style="margin-top:24px;">
+			<h2 style="color:#fff; margin-top:0;">Стать волонтёром</h2>
+			<form id="volunteerForm" class="form">
+				<div class="grid-2">
+					<div class="input">
+						<label for="v-name">Имя</label>
+						<input id="v-name" name="name" placeholder="Ваше имя" required />
+					</div>
+					<div class="input">
+						<label for="v-email">Email</label>
+						<input id="v-email" name="email" type="email" placeholder="you@example.com" required />
+					</div>
+				</div>
+				<div class="input">
+					<label for="v-role">Как хотите помочь</label>
+					<select id="v-role" name="role">
+						<option>Организация мероприятий</option>
+						<option>Сбор средств</option>
+						<option>Медиа и дизайн</option>
+						<option>Другая помощь</option>
+					</select>
+				</div>
+				<div class="input">
+					<label for="v-msg">Сообщение</label>
+					<textarea id="v-msg" name="message" placeholder="Пару слов о себе"></textarea>
+				</div>
+				<button class="button" type="submit">Отправить</button>
+				<small id="v-success" style="display:none; color:#c7f7d0;">Заявка отправлена!</small>
+			</form>
+		</section>
+
+		<section id="donate" class="card" style="margin-top:24px;">
+			<h2 style="color:#fff; margin-top:0;">Поддержать проект</h2>
+			<div class="grid-2">
+				<div>
+					<p>Опишите способы пожертвований: карта, банк, PayPal и т.п. Добавьте реквизиты ниже.</p>
+					<ul>
+						<li>Банк: ХХХХ ХХХХ</li>
+						<li>IBAN: UA00 XXXX XXXX XXXX XXXX XXXX XXXX</li>
+						<li>Назначение: Пожертвование</li>
+					</ul>
+				</div>
+				<div class="image-ph">Место для баннера</div>
+			</div>
+		</section>
+	</main>
+	<footer>
+		<div class="footer-inner">
+			<div class="footer-col">
+				<a class="footer-brand" href="#">Auxilium<br/>Animalium</a>
+				<p style="margin-top:8px; max-width:520px;">Dedicated to rescuing, caring for, and finding homes for animals in need.</p>
+			</div>
+			<div class="footer-col">
+				<h4>Quick Links</h4>
+				<ul>
+					<li><a href="#about">About Us</a></li>
+					<li><a href="#programs">Adopt</a></li>
+					<li><a href="#volunteer">Volunteer</a></li>
+					<li><a href="#donate">Donate</a></li>
+				</ul>
+			</div>
+			<div class="footer-col">
+				<h4>Contact Info</h4>
+				<ul>
+					<li>123 Animal Street, Pet City, PC 12345</li>
+					<li>(555) 123-4567</li>
+					<li><a href="mailto:info@auxiliumanimalium.org">info@auxiliumanimalium.org</a></li>
+				</ul>
+			</div>
+		</div>
+		<div class="footer-bottom">
+			<div class="footer-bottom-inner">
+				<span>© 2025 Auxilium Animalium. All rights reserved.</span>
+				<span class="footer-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></span>
+			</div>
+		</div>
+	</footer>
+	<script>
+		// Header show/hide on scroll
+		(() => {
+			const header = document.querySelector('header');
+			let lastY = window.scrollY;
+			let ticking = false;
+			const threshold = 6;
+			function onScroll() {
+				const y = window.scrollY;
+				const delta = y - lastY;
+				if (Math.abs(delta) > threshold) {
+					if (delta > 0) header.classList.add('header-hidden'); else header.classList.remove('header-hidden');
+					lastY = y;
+				}
+				ticking = false;
+			}
+			window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } });
+		})();
+
+		// Mobile menu toggle
+		(() => {
+			const btn = document.getElementById('menuToggle');
+			const nav = document.getElementById('mainNav');
+			btn.addEventListener('click', () => { nav.classList.toggle('open'); });
+			// Close on link click (mobile)
+			nav.addEventListener('click', (e)=>{ if (e.target.tagName === 'A') nav.classList.remove('open'); });
+		})();
+
+		// Hero slider logic
+		(() => {
+			const track = document.getElementById('heroTrack');
+			const slides = Array.from(track.children);
+			const dotsWrap = document.getElementById('heroDots');
+			const prev = document.getElementById('heroPrev');
+			const next = document.getElementById('heroNext');
+			let index = 0;
+			let timer;
+			function render() {
+				track.style.transform = `translateX(-${index * 100}%)`;
+				Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === index));
+			}
+			function go(i) {
+				index = (i + slides.length) % slides.length;
+				render();
+				reset();
+			}
+			function nextSlide() { go(index + 1); }
+			function prevSlide() { go(index - 1); }
+			function reset() { clearInterval(timer); timer = setInterval(nextSlide, 10000); }
+			slides.forEach((_, i) => {
+				const dot = document.createElement('button');
+				dot.className = 'hero-dot' + (i === 0 ? ' active' : '');
+				dot.addEventListener('click', () => go(i));
+				dotsWrap.appendChild(dot);
+			});
+			prev.addEventListener('click', prevSlide);
+			next.addEventListener('click', nextSlide);
+			render();
+			reset();
+		})();
+
+		// Volunteer form submit to API
+		(() => {
+			const form = document.getElementById('volunteerForm');
+			const ok = document.getElementById('v-success');
+			form.addEventListener('submit', async (e) => {
+				e.preventDefault();
+				const payload = {
+					name: document.getElementById('v-name').value,
+					email: document.getElementById('v-email').value,
+					role: document.getElementById('v-role').value,
+					message: document.getElementById('v-msg').value
+				};
+				const res = await fetch('/api/volunteers', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+				if (res.ok) { ok.style.display = 'inline'; form.reset(); setTimeout(() => ok.style.display = 'none', 3000); }
+			});
+		})();
+
+		// Public content fetch
+		(async () => {
+			try {
+				const about = await (await fetch('/api/content/about')).json();
+				document.getElementById('aboutText').textContent = about.content || '';
+				const progs = await (await fetch('/api/content/programs')).json();
+				const pg = document.getElementById('programsGrid');
+				pg.innerHTML = progs.map(p=>`<div class='card-panel'>${p.image?`<img src='${p.image}' alt='' style='width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:8px;'/>`:''}<h3>${p.title}</h3><p>${p.description||''}</p></div>`).join('');
+				const gal = await (await fetch('/api/content/gallery')).json();
+				const gg = document.getElementById('galleryGrid');
+				gg.innerHTML = gal.map(g=>`<div>${g.url?`<img src='${g.url}' alt='' style='width:100%;height:140px;object-fit:cover;border-radius:8px;'/>`:'<div class="image-ph">Фото</div>'}${g.caption?`<div style='margin-top:6px;'>${g.caption}</div>`:''}</div>`).join('');
+			} catch (e) { /* ignore for now */ }
+		})();
+	</script>
+</body>
+</html>
